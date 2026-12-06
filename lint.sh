@@ -1,15 +1,20 @@
 #!/bin/bash
 set -o errexit
 
+if [[ -z "${PYTHON:-}" ]]; then
+  if [[ -n "${VIRTUAL_ENV:-}" && -x "${VIRTUAL_ENV}/bin/python" ]]; then
+    PYTHON="${VIRTUAL_ENV}/bin/python"
+  elif [[ -x ".venv/bin/python" ]]; then
+    PYTHON=".venv/bin/python"
+  else
+    PYTHON="python3"
+  fi
+fi
 
-# disabling several categories of errors due to false positives in pylint,
-# see these issues:
-# - https://bitbucket.org/logilab/pylint/issues/701/false-positives-with-not-an-iterable-and
-# - https://bitbucket.org/logilab/pylint/issues/58
+PYTHON_EXE="$("${PYTHON}" -c 'import sys; print(sys.executable)')"
 
-find python/ -name '*.py' \
-  | xargs pylint \
-  --errors-only \
-  --disable=unsubscriptable-object,not-an-iterable,no-member,invalid-unary-operand-type
+"${PYTHON}" -m ruff check python
+echo 'Passes ruff check'
 
-echo 'Passes pylint check'
+"${PYTHON}" -m ty check --error-on-warning --python "${PYTHON_EXE}" python/yolotrim
+echo 'Passes ty check'

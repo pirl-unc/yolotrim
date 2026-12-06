@@ -1,2 +1,4 @@
-def test_import():
-    import yolotrim # pylint: disable = unused-import
+def test_import() -> None:
+    import yolotrim
+
+    assert callable(yolotrim.main)

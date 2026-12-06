@@ -22,3 +22,22 @@ python-source = "python"
 
 [project.scripts]
 yolotrim = "yolotrim.cli:main"
+
+[dependency-groups]
+lint = [
+    "ruff",
+    "ty>=1.1,<2",
+]
+
+[tool.ruff]
+target-version = "py37"
+
+[tool.ty.environment]
+python-version = "3.7"
+
+[tool.ty.src]
+include = ["python/yolotrim"]
+
+[tool.ty.rules]
+unused-ignore-comment = "error"
+unused-type-ignore-comment = "error"
